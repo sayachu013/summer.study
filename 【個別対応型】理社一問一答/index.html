@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>理社一問一答 テストシステム</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --background: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        h1, h2, h3, h4 { text-align: center; margin-top: 0; }
+        .hidden { display: none !important; }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-secondary { background-color: #6b7280; }
+        .btn-success { background-color: var(--success); }
+        .btn-danger { background-color: var(--danger); }
+        
+        /* ログイン画面専用 */
+        .login-box { max-width: 400px; margin: 60px auto; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: bold; }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        
+        /* メニュー画面 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .menu-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .menu-card:hover {
+            border-color: var(--primary);
+            background: #fbfbfe;
+            transform: translateY(-2px);
+        }
+        .menu-card h3 { margin-bottom: 10px; color: var(--primary); }
+        .menu-card p { margin: 0; color: #4b5563; font-size: 14px; }
+
+        /* 設定画面 */
+        .config-section {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f9fafb;
+        }
+        .config-section h3 { text-align: left; border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 15px; }
+
+        /* アコーディオン設定 */
+        .accordion-btn {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            cursor: pointer;
+            padding: 12px;
+            width: 100%;
+            text-align: left;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .accordion-btn:hover { background-color: #d1d5db; }
+        .accordion-panel {
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0 0 6px 6px;
+            margin-top: -5px;
+            margin-bottom: 15px;
+            display: block; 
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 10px;
+        }
+        .unit-item { display: flex; align-items: center; font-size: 14px; }
+        .unit-item input { margin-right: 8px; transform: scale(1.1); }
+
+        /* 一括チェックボタンのスタイル */
+        .bulk-check-area {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #e5e7eb;
+            text-align: left;
+        }
+        .btn-bulk {
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            border: 1px solid #c7d2fe;
+            padding: 4px 10px;
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-bulk:hover {
+            background-color: #c7d2fe;
+        }
+
+        /* 範囲行のスタイル */
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .range-input { width: 70px; padding: 6px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
+        .remove-range-btn {
+            background: #ef4444; color: white; border: none; border-radius: 4px;
+            padding: 6px 10px; cursor: pointer; font-size: 13px;
+        }
+
+        /* クイズ画面 */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .quiz-score { font-size: 16px; color: #4b5563; }
+        .quiz-meta { color: #6b7280; font-size: 14px; margin-bottom: 10px; text-align: center; }
+        .quiz-question-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 30px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+        }
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .choice-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+        .choice-btn:hover {
+            border-color: var(--primary);
+            background: #f4f5ff;
+        }
+
+        /* タイマーバー */
+        .timer-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .timer-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* 結果画面 */
+        .result-score { font-size: 48px; font-weight: bold; text-align: center; color: var(--primary); margin: 20px 0; }
+        
+        /* マスターデータ画面 */
+        .search-box { margin-bottom: 15px; width: 100%; padding: 10px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .master-table-container { max-height: 350px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 10px; }
+        .master-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+        .master-table th, .master-table td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; word-wrap: break-word; }
+        .master-table th { background: #f9fafb; position: sticky; top: 0; z-index: 2; }
+
+        /* 苦手集計エリアのレイアウト崩れ対策CSS */
+        .weak-summary-box {
+            background: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        .weak-summary-title {
+            font-weight: bold;
+            color: #b45309;
+            margin-bottom: 12px;
+            text-align: left;
+            font-size: 15px;
+        }
+        .weak-summary-split {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr)); 
+            gap: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .weak-sub-container {
+            background: #ffffff;
+            border: 1px solid #f3f4f6;
+            border-radius: 6px;
+            padding: 12px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            min-width: 0; 
+        }
+        .weak-sub-title {
+            font-weight: bold;
+            font-size: 13px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .weak-badge {
+            background: #ef4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .weak-items-list {
+            max-height: 160px;
+            overflow-y: auto;
+            font-size: 13px;
+            text-align: left;
+        }
+        .weak-row-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e5e7eb;
+            gap: 10px;
+        }
+        .weak-row-text {
+            color: #374151;
+            line-height: 1.4;
+            white-space: normal; 
+            word-break: break-all;
+            flex-grow: 1;
+            min-width: 0;
+        }
+        .btn-remove-weak {
+            background: #f3f4f6;
+            color: #ef4444;
+            border: 1px solid #e5e7eb;
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            flex-shrink: 0;
+            white-space: nowrap;
+            margin-top: 1px;
+            transition: all 0.1s;
+        }
+        .btn-remove-weak:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        /* マイセット管理用UIスタイル */
+        .myset-management-area {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 13px;
+        }
+        .myset-title { font-weight: bold; color: #166534; margin-bottom: 8px; }
+        .myset-controls { display: flex; gap: 8px; margin-bottom: 8px; }
+        .myset-select { padding: 6px; border: 1px solid #ccd; border-radius: 4px; flex-grow: 1; font-size: 13px; }
+        .myset-input { padding: 6px; border: 1px solid #ccd; border-radius: 4px; width: 150px; font-size: 13px; }
+        .myset-btn-group { display: flex; gap: 4px; }
+        .btn-myset { padding: 6px 12px; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-myset-save { background-color: #16a34a; }
+        .btn-myset-load { background-color: #2563eb; }
+        .btn-myset-delete { background-color: #dc2626; }
+
+        /* 演習ミス問題専用表示ボックスのスタイル */
+        .missed-summary-box {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        .missed-summary-title {
+            font-weight: bold;
+            color: #991b1b;
+            margin-bottom: 12px;
+            text-align: left;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-clear-missed {
+            background: #ffffff;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            padding: 3px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-clear-missed:hover { background: #fee2e2; }
+
+        /* ロード専用オーバーレイ画面 */
+        .loading-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .loading-spinner {
+            width: 50px; height: 50px;
+            border: 5px solid #e5e7eb;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text { font-size: 20px; font-weight: bold; color: var(--text); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="loading-screen" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">データ読み込み中…</div>
+    </div>
+
+    <div id="view-login" class="login-box">
+        <h2>理社一問一答ログイン</h2>
+        <div class="form-group">
+            <label>学年</label>
+            <select id="student-grade" class="form-control" onchange="clearPasswordInput()">
+                <option value="中1">中1</option>
+                <option value="中2">中2</option>
+                <option value="中3">中3</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>パスワードを入力</label>
+            <input type="password" id="student-password-input" class="form-control" placeholder="パスワードを入力してください" oninput="checkPasswordRealtime()">
+        </div>
+        <div id="login-status-message" style="margin-bottom:15px; font-weight:bold; color:var(--success); text-align:center; min-height:20px;"></div>
+        <button id="login-submit-btn" class="btn" onclick="login()" disabled style="background-color:#9ca3af; cursor:not-allowed;">パスワードを正しく入力してください</button>
+    </div>
+
+    <div id="view-menu" class="hidden">
+        <h2 id="menu-welcome">ようこそ</h2>
+        <div class="menu-grid">
+            <div class="menu-card" onclick="openConfigView('normal')">
+                <h3>通常テストを始める 🚀</h3>
+                <p>単元やページ、問題番号を細かく指定して4択テストに挑戦します。</p>
+            </div>
+            <div class="menu-card" onclick="openConfigView('weak')">
+                <h3>苦手テストを始める 🔥</h3>
+                <p>チェックした「苦手リスト」や演習ミス、マイセットから復習テストに挑戦します。</p>
+            </div>
+            <div class="menu-card" onclick="openMasterView()">
+                <h3>苦手リストの編集・確認 📋</h3>
+                <p>全問題の一覧を見ながら、一括で苦手チェックのON/OFFができます。</p>
+            </div>
+            <div class="menu-card" onclick="logout()">
+                <h3>ログアウト 🚪</h3>
+                <p>アカウントを切り替えます。</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-config" class="hidden">
+        <h2 id="config-title">出題範囲の設定</h2>
+        
+        <div class="config-section hidden" id="config-subject-section">
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">【出題元のデータを選択】</label>
+                <select id="weak-source-select" class="form-control" style="width: 100%; max-width: 400px;" onchange="onWeakSourceSelectChange()">
+                    <option value="default_weak">通常の苦手リスト（手動で登録した問題）</option>
+                    <option value="missed_history">演習ミス問題リスト（自動蓄積されたデータ）</option>
+                    <option value="slot1">マイセット：スロット1</option>
+                    <option value="slot2">マイセット：スロット2</option>
+                    <option value="slot3">マイセット：スロット3</option>
+                    <option value="slot4">マイセット：スロット4</option>
+                    <option value="slot5">マイセット：スロット5</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">【出題対象の教科を指定】</label>
+                <input type="radio" name="weakSubjectTarget" value="all" id="ws-all" checked> <label for="ws-all" style="margin-right: 20px;">理科・社会すべて</label>
+                <input type="radio" name="weakSubjectTarget" value="science" id="ws-science"> <label for="ws-science" style="margin-right: 20px;">理科のみ</label>
+                <input type="radio" name="weakSubjectTarget" value="social" id="ws-social"> <label for="ws-social">社会のみ（地理・歴史・公民）</label>
+            </div>
+        </div>
+
+        <div class="config-section" id="config-unit-section">
+            <h3>① 単元で指定（複数選択可）</h3>
+            <input type="text" id="unit-search-input" class="search-box" placeholder="🔎 単元名で検索・絞り込み..." oninput="filterUnitContainers()">
+            
+            <div id="unit-accordion-container">
+                <button type="button" class="accordion-btn" onclick="toggleAccordion(this)">🗺️ 地理分野 <span class="arrow">▼</span></button>
+                <div class="accordion-panel" id="panel-geography">
+                    <div class="bulk-check-area"><button type="button" class="btn-bulk" onclick="toggleBulkCheck('panel-geography')">この分野の全単元をチェックする</button></div>
+                    <div class="unit-grid" id="grid-geography"></div>
+                </div>
+
+                <button type="button" class="accordion-btn" onclick="toggleAccordion(this)">⏳ 歴史分野 <span class="arrow">▼</span></button>
+                <div class="accordion-panel" id="panel-history">
+                    <div class="bulk-check-area"><button type="button" class="btn-bulk" onclick="toggleBulkCheck('panel-history')">この分野の全単元をチェックする</button></div>
+                    <div class="unit-grid" id="grid-history"></div>
+                </div>
+
+                <button type="button" class="accordion-btn" onclick="toggleAccordion(this)">⚖️ 公民分野 <span class="arrow">▼</span></button>
+                <div class="accordion-panel" id="panel-civics">
+                    <div class="bulk-check-area"><button type="button" class="btn-bulk" onclick="toggleBulkCheck('panel-civics')">この分野の全単元をチェックする</button></div>
+                    <div class="unit-grid" id="grid-civics"></div>
+                </div>
+
+                <button type="button" class="accordion-btn" onclick="toggleAccordion(this)">🧪 理科分野 <span class="arrow">▼</span></button>
+                <div class="accordion-panel" id="panel-science">
+                    <div class="bulk-check-area"><button type="button" class="btn-bulk" onclick="toggleBulkCheck('panel-science')">この分野の全単元をチェックする</button></div>
+                    <div class="unit-grid" id="grid-science"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="config-section" id="config-range-section">
+            <h3>② ページ・問題番号で指定</h3>
+            <div id="range-list"></div>
+            <button type="button" class="btn btn-secondary" style="width:auto; padding:6px 15px; font-size:14px;" onclick="addRangeRow()">＋ 指定範囲を追加</button>
+        </div>
+
+        <div class="config-section" id="config-conditions-section">
+            <h3 id="config-conditions-title">③ 各種条件設定</h3>
+            <div style="margin-bottom: 15px;">
+                <span style="font-weight:bold; display:inline-block; width:120px;">最大出題数:</span>
+                <input type="radio" name="qLimit" value="20" id="ql-20" checked> <label for="ql-20" style="margin-right: 20px;">20問</label>
+                <input type="radio" id="ql-50" name="qLimit" value="50"> <label for="ql-50" style="margin-right: 20px;">50問</label>
+                <input type="radio" name="qLimit" value="100" id="ql-100"> <label for="ql-100">100問</label>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <span style="font-weight:bold; display:inline-block; width:120px;">ゲームモード:</span>
+                <input type="radio" name="gameMode" value="normal" id="m-normal" checked> <label for="m-normal" style="margin-right: 20px;">通常（サクサク解答）</label>
+                <input type="radio" name="gameMode" value="survival" id="m-survival"> <label for="m-survival">サバイバル（1問ミスで終了）</label>
+            </div>
+            <div>
+                <span style="font-weight:bold; display:inline-block; width:120px;">1問の制限時間:</span>
+                <input type="radio" name="timeLimit" value="10" id="t-10" checked> <label for="t-10">10秒</label>
+                <input type="radio" name="timeLimit" value="4" id="t-4"> <label for="t-4">4秒</label>
+            </div>
+        </div>
+
+        <button class="btn btn-success" style="font-size:18px; padding:15px;" onclick="generateTest()">この範囲でテスト生成 🚀</button>
+        <button class="btn btn-secondary" style="margin-top:10px;" onclick="showView('view-menu')">メニューに戻る</button>
+    </div>
+
+    <div id="view-quiz" class="hidden">
+        <div class="quiz-header">
+            <div id="quiz-progress" style="font-size: 18px; font-weight: bold;">第 1 問 / 20 問</div>
+            <div id="quiz-score" style="font-size: 16px; color: #4b5563;">正解数: 0</div>
+            <button class="btn btn-danger" style="padding: 4px 12px; font-size: 13px; width: auto;" onclick="abortQuiz()">テストを中断してホームに戻る</button>
+        </div>
+        <div class="timer-bar-container">
+            <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <div id="quiz-meta" class="quiz-meta">単元名 — p.0 No.0</div>
+        <div id="quiz-question" class="quiz-question-box">問題文がここに表示されます。</div>
+        <div id="quiz-choices" class="choices-grid"></div>
+    </div>
+
+    <div id="view-result" class="hidden">
+        <h2>🎉 テスト結果発表 🎉</h2>
+        <div id="result-text" style="text-align:center; font-size:18px; margin-bottom:10px;"></div>
+        <div id="result-score" class="result-score">0 / 20</div>
+        <div id="result-comment" style="text-align:center; font-weight:bold; font-size:16px; margin-bottom:30px; color:#4b5563;"></div>
+        
+        <button class="btn btn-success" style="margin-bottom:12px;" onclick="retryTest()">同じ範囲でもう一度挑戦 🔄</button>
+        <button class="btn" style="margin-bottom:12px;" onclick="showView('view-config')">範囲を設定し直す ⚙️</button>
+        <button class="btn btn-secondary" onclick="showView('view-menu')">メニュー画面に戻る 🏠</button>
+    </div>
+
+    <div id="view-master" class="hidden">
+        <h2>📋 問題マスタ一覧 & 苦手一括編集</h2>
+        <p style="font-size:13px; color:#4b5563; margin-bottom:15px; text-align: center;">
+            チェックを入れると「苦手リスト」に即時登録され、苦手テストに出題されるようになります。
+        </p>
+
+        <div class="missed-summary-box">
+            <div class="missed-summary-title">
+                <span>🔴 演習でミスした問題の一覧 (自動蓄積)</span>
+                <button type="button" class="btn-clear-missed" onclick="clearAllMissedHistory()">演習ミスをすべてクリア</button>
+            </div>
+            <div class="weak-summary-split">
+                <div class="weak-sub-container">
+                    <div class="weak-sub-title">🧪 理科ミス問題 <span id="missed-count-science" class="weak-badge">0件</span></div>
+                    <div id="missed-list-science" class="weak-items-list"><div style="color:#9ca3af; text-align:center; padding-top:10px;">ミスデータはありません</div></div>
+                </div>
+                <div class="weak-sub-container">
+                    <div class="weak-sub-title">🗺️ 社会ミス問題 <span id="missed-count-social" class="weak-badge">0件</span></div>
+                    <div id="missed-list-social" class="weak-items-list"><div style="color:#9ca3af; text-align:center; padding-top:10px;">ミスデータはありません</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="weak-summary-box">
+            <div class="weak-summary-title">⭐ 手動で登録した苦手問題の一覧 (ここから直接解除できます)</div>
+            
+            <div class="myset-management-area">
+                <div class="myset-title">💾 苦手マイセット保存・読込スロット</div>
+                <div class="myset-controls">
+                    <select id="myset-slot-select" class="myset-select" onchange="onMysetSlotChange()">
+                        <option value="">-- スロットを選択してください --</option>
+                        <option value="slot1">スロット1 (未保存)</option>
+                        <option value="slot2">スロット2 (未保存)</option>
+                        <option value="slot3">スロット3 (未保存)</option>
+                        <option value="slot4">スロット4 (未保存)</option>
+                        <option value="slot5">スロット5 (未保存)</option>
+                    </select>
+                    <input type="text" id="myset-name-input" class="myset-input" placeholder="セットの名前">
+                    <div class="myset-btn-group">
+                        <button type="button" class="btn-myset btn-myset-save" onclick="saveMyset()">保存</button>
+                        <button type="button" class="btn-myset btn-myset-load" onclick="loadMyset()">読込</button>
+                        <button type="button" class="btn-myset btn-myset-delete" onclick="deleteMyset()">削除</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="weak-summary-split">
+                <div class="weak-sub-container">
+                    <div class="weak-sub-title">🧪 理科分野 <span id="weak-count-science" class="weak-badge">0件</span></div>
+                    <div id="weak-list-science" class="weak-items-list"><div style="color:#9ca3af; text-align:center; padding-top:10px;">登録はありません</div></div>
+                </div>
+                <div class="weak-sub-container">
+                    <div class="weak-sub-title">🗺️ 社会分野 (地理/歴史/公民) <span id="weak-count-social" class="weak-badge">0件</span></div>
+                    <div id="weak-list-social" class="weak-items-list"><div style="color:#9ca3af; text-align:center; padding-top:10px;">登録はありません</div></div>
+                </div>
+            </div>
+        </div>
+
+        <input type="text" id="master-search" class="search-box" placeholder="🔎 問題文、単元名、ページ、解答などでリアルタイム検索..." oninput="filterMasterList()">
+        
+        <div id="master-accordion-wrapper"></div>
+
+        <button class="btn btn-secondary" style="margin-top:20px;" onclick="showView('view-menu')">メニューに戻る</button>
+    </div>
+</div>
+
+<script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzTSNymbN5SwEPSXbsZBPyiKiqaNwflnvKCvcQzTb2ThbDeO7Bzt2RyovpLtE__doss/exec";
+
+    const pdfUnitsMaster = [
+        { category: "science", value: "1 生物の分類" },
+        { category: "science", value: "2 身のまわりの物質" },
+        { category: "science", value: "3 身のまわりの現象" },
+        { category: "science", value: "4 大地の変化" },
+        { category: "science", value: "5 生物をつくる組織と役割" },
+        { category: "science", value: "6 化学変化と原子・分子" },
+        { category: "science", value: "7 電気の世界" },
+        { category: "science", value: "8 天気とその変化" },
+        { category: "science", value: "9 生命の連続性" },
+        { category: "science", value: "10 化学変化とイオン" },
+        { category: "science", value: "11 運動とエネルギー" },
+        { category: "science", value: "12 地球と宇宙" },
+        { category: "science", value: "13 自然環境・科学技術" },
+        { category: "geography", value: "1 世界と日本の姿" },
+        { category: "geography", value: "2 世界各地の人々の生活と環境" },
+        { category: "geography", value: "3 世界の諸地域 アジア・ヨーロッパ・アフリカ" },
+        { category: "geography", value: "4 世界の諸地域 南北アメリカ・オセアニア" },
+        { category: "geography", value: "9 日本の地域的特色と地域区分" },
+        { category: "geography", value: "10 日本の諸地域 九州・中国四国・近畿・中部" },
+        { category: "geography", value: "11 日本の諸地域 関東・東北・北海道" },
+        { category: "history", value: "5 世界の古代文明と宗教のおこり" },
+        { category: "history", value: "6 日本の歴史① 縄文~奈良" },
+        { category: "history", value: "7 日本の歴史② 平安・鎌倉" },
+        { category: "history", value: "8 日本の歴史③ 鎌倉幕府の滅亡・室町" },
+        { category: "history", value: "12 日本の歴史④ ヨーロッパ人との出会いと全国統一" },
+        { category: "history", value: "13 日本の歴史⑤ 江戸幕府の成立~滅亡" },
+        { category: "history", value: "14 日本の歴史⑥ 欧米の進出と日本の開国" },
+        { category: "history", value: "15 日本の歴史⑦ 明治維新" },
+        { category: "history", value: "16 日本の歴史⑧ 日清・日露戦争" },
+        { category: "history", value: "17 日本の歴史⑨ 第一次世界大戦と国際協調" },
+        { category: "history", value: "18 日本の歴史⑩ 第二次世界大戦と敗戦" },
+        { category: "history", value: "19 日本の歴史⑪ 戦後の民主主義化と現代日本" },
+        { category: "civics", value: "20 現代社会と私たち" },
+        { category: "civics", value: "21 個人の尊重と日本国憲法" },
+        { category: "civics", value: "22 現代の民主政治① 民主主義と国会" },
+        { category: "civics", value: "23 現代の民主政治② 内閣・裁判所・地方自治" },
+        { category: "civics", value: "24 暮らしと経済① 経済と生産・労働" },
+        { category: "civics", value: "25 暮らしと経済② 市場経済と金融" },
+        { category: "civics", value: "26 暮らしと経済③ 財政・福祉とこれからの経済・社会" },
+        { category: "civics", value: "27 地球社会と私たち" }
+    ];
+
+    let allStudentsPool = [];      
+    let targetMatchedStudentObj = null; 
+    let currentStudent = "";       
+    let currentMode = "normal";    
+
+    let quizList = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let selectedConditions = null; 
+    let timerId = null;
+    let timerLimitSeconds = 10;
+    let masterCachedItems = [];    
+
+    let pendingWeakUpdates = {}; // 演習中に変動した苦手ステータス蓄積用
+    let fullMasterRawList = [];  // マイセット処理・集計用マスタキャッシュ
+
+    function renderConfigUnitCheckboxes() {
+        document.getElementById("grid-geography").innerHTML = "";
+        document.getElementById("grid-history").innerHTML = "";
+        document.getElementById("grid-civics").innerHTML = "";
+        document.getElementById("grid-science").innerHTML = "";
+
+        pdfUnitsMaster.forEach(u => {
+            const grid = document.getElementById(`grid-${u.category}`);
+            if (grid) {
+                const label = document.createElement("label");
+                label.className = "unit-item";
+                label.innerHTML = `<input type="checkbox" class="unit-cb" value="${u.value}">${u.value}`;
+                grid.appendChild(label);
+            }
+        });
+    }
+
+    function toggleBulkCheck(panelId) {
+        const panel = document.getElementById(panelId);
+        if(!panel) return;
+        
+        const visibleCheckboxes = [];
+        panel.querySelectorAll(".unit-item").forEach(item => {
+            if(item.style.display !== "none") {
+                const cb = item.querySelector(".unit-cb");
+                if(cb) visibleCheckboxes.push(cb);
+            }
+        });
+
+        if(visibleCheckboxes.length === 0) return;
+
+        const isAllChecked = visibleCheckboxes.every(cb => cb.checked);
+        visibleCheckboxes.forEach(cb => {
+            cb.checked = !isAllChecked;
+        });
+    }
+
+    window.onload = async function() {
+        renderConfigUnitCheckboxes(); 
+        showLoading(true); 
+        try {
+            const res = await callGAS("getInitData");
+            if(res.success && res.students) {
+                allStudentsPool = res.students;
+            }
+        } catch(e) {
+            console.log("初期名簿ロード失敗", e);
+        } finally {
+            showLoading(false);
+        }
+    };
+
+    function showLoading(isLoading) {
+        const loadingScreen = document.getElementById("loading-screen");
+        if(isLoading) {
+            loadingScreen.classList.remove("hidden");
+        } else {
+            loadingScreen.classList.add("hidden");
+        }
+    }
+
+    function clearPasswordInput() {
+        document.getElementById("student-password-input").value = "";
+        const statusMsg = document.getElementById("login-status-message");
+        statusMsg.innerText = "";
+        
+        const btn = document.getElementById("login-submit-btn");
+        btn.disabled = true;
+        btn.style.backgroundColor = "#9ca3af";
+        btn.style.cursor = "not-allowed";
+        btn.innerText = "パスワードを正しく入力してください";
+        targetMatchedStudentObj = null;
+    }
+
+    function checkPasswordRealtime() {
+        const grade = document.getElementById("student-grade").value;
+        const password = document.getElementById("student-password-input").value.trim();
+        const statusMsg = document.getElementById("login-status-message");
+        const btn = document.getElementById("login-submit-btn");
+
+        if(password === "") {
+            statusMsg.innerText = "";
+            btn.disabled = true;
+            btn.style.backgroundColor = "#9ca3af";
+            btn.style.cursor = "not-allowed";
+            btn.innerText = "パスワードを正しく入力してください";
+            targetMatchedStudentObj = null;
+            return;
+        }
+
+        const matched = allStudentsPool.find(s => {
+            if (!s || !s.grade || !s.password) return false;
+            return qGradeMatch(s.grade, grade) && s.password.toString().trim() === password;
+        });
+
+        if (matched) {
+            statusMsg.style.color = "var(--success)";
+            statusMsg.innerText = `🔓 [ ${matched.name} ] さんとしてログインします`;
+            btn.disabled = false;
+            btn.style.backgroundColor = "var(--primary)";
+            btn.style.cursor = "pointer";
+            btn.innerText = "テストシステムにログイン 🚀";
+            targetMatchedStudentObj = matched;
+        } else {
+            statusMsg.style.color = "var(--danger)";
+            statusMsg.innerText = "❌ パスワードが一致しません";
+            btn.disabled = true;
+            btn.style.backgroundColor = "#9ca3af";
+            btn.style.cursor = "not-allowed";
+            btn.innerText = "パスワードを正しく入力してください";
+            targetMatchedStudentObj = null;
+        }
+    }
+
+    function qGradeMatch(g1, g2) {
+        if(!g1 || !g2) return false;
+        return g1.toString().replace(/[^0-9a-zA-Z一-龠]/g, "") === g2.toString().replace(/[^0-9a-zA-Z一-龠]/g, "");
+    }
+
+    function login() {
+        if (!targetMatchedStudentObj) return;
+        const grade = document.getElementById("student-grade").value;
+        
+        currentStudent = grade + "_" + targetMatchedStudentObj.name;
+        document.getElementById("menu-welcome").innerText = `🎯 ${currentStudent} さんのマイページ`;
+        showView("view-menu");
+    }
+
+    function logout() {
+        currentStudent = "";
+        targetMatchedStudentObj = null;
+        clearPasswordInput();
+        showView("view-login");
+    }
+
+    function showView(viewId) {
+        ["view-login", "view-menu", "view-config", "view-quiz", "view-result", "view-master"].forEach(id => {
+            document.getElementById(id).classList.add("hidden");
+        });
+        document.getElementById(viewId).classList.remove("hidden");
+    }
+
+    function toggleAccordion(btn) {
+        btn.classList.toggle("active");
+        const panel = btn.nextElementSibling;
+        if (panel.style.display === "none") {
+            panel.style.display = "block";
+            btn.querySelector(".arrow").innerText = "▼";
+        } else {
+            panel.style.display = "none";
+            btn.querySelector(".arrow").innerText = "▶";
+        }
+    }
+
+    function filterUnitContainers() {
+        const query = document.getElementById("unit-search-input").value.toLowerCase().trim();
+        const panels = document.querySelectorAll(".accordion-panel");
+        
+        panels.forEach(panel => {
+            const btn = panel.previousElementSibling;
+            const items = panel.querySelectorAll(".unit-item");
+            let panelHasVisibleItem = false;
+            
+            items.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                if(text.indexOf(query) !== -1) {
+                    item.style.display = ""; 
+                    panelHasVisibleItem = true;
+                } else {
+                    item.style.display = "none"; 
+                }
+            });
+
+            if (query === "") {
+                panel.style.display = "block";
+                if(btn) {
+                    btn.style.display = "";
+                    btn.querySelector(".arrow").innerText = "▼";
+                }
+            } else {
+                if (panelHasVisibleItem) {
+                    panel.style.display = "block";
+                    if(btn) {
+                        btn.style.display = "";
+                        btn.querySelector(".arrow").innerText = "▼";
+                    }
+                } else {
+                    panel.style.display = "none";
+                    if(btn) btn.style.display = "none";
+                }
+            }
+        });
+    }
+
+    function updateWeakSourceSelectLabels() {
+        const select = document.getElementById("weak-source-select");
+        const studentKey = currentStudent || "default";
+        for (let i = 1; i <= 5; i++) {
+            const savedData = localStorage.getItem(`myset_${studentKey}_slot${i}`);
+            const option = select.options[i + 1];
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                option.innerText = `マイセット：スロット${i} (${parsed.name || "名称なし"})`;
+                option.disabled = false;
+            } else {
+                option.innerText = `マイセット：スロット${i} (未保存データ)`;
+                option.disabled = true; // 未保存スロットはテスト選択肢から弾く
+            }
+        }
+    }
+
+    function openConfigView(mode) {
+        currentMode = mode;
+        const titleEl = document.getElementById("config-title");
+        const subjectSec = document.getElementById("config-subject-section");
+        const unitSec = document.getElementById("config-unit-section");
+        const rangeSec = document.getElementById("config-range-section");
+        const conditionsTitle = document.getElementById("config-conditions-title");
+
+        document.querySelectorAll('.unit-cb').forEach(cb => cb.checked = false);
+        document.getElementById("range-list").innerHTML = "";
+
+        if(mode === 'weak') {
+            titleEl.innerText = "🔥 苦手克服テストの設定";
+            subjectSec.classList.remove("hidden"); 
+            updateWeakSourceSelectLabels(); // 🌟 苦手テスト画面を開いたときにスロット名ラベルを動的更新
+            unitSec.classList.add("hidden");  
+            rangeSec.classList.add("hidden"); 
+            conditionsTitle.innerText = "① 各種条件設定";
+        } else {
+            titleEl.innerText = "🚀 通常実力テストの設定";
+            subjectSec.classList.add("hidden");    
+            unitSec.classList.remove("hidden");
+            rangeSec.classList.remove("hidden");
+            conditionsTitle.innerText = "③ 各種条件設定";
+            addRangeRow(); 
+        }
+        showView("view-config");
+    }
+
+    function addRangeRow() {
+        const wrapper = document.getElementById("range-list");
+        const div = document.createElement("div");
+        div.className = "range-row range-set";
+        div.innerHTML = `
+            <input type="number" class="range-input r-sp" placeholder="開始p"> <span>ページ</span>
+            <input type="number" class="range-input r-sn" placeholder="開始No"> <span>番 ～ </span>
+            <input type="number" class="range-input r-ep" placeholder="終了p"> <span>ページ</span>
+            <input type="number" class="range-input r-en" placeholder="終了No"> <span>番</span>
+            <button type="button" class="remove-range-btn" onclick="this.parentElement.remove()">削除</button>
+        `;
+        wrapper.appendChild(div);
+    }
+
+    function onWeakSourceSelectChange() {
+        // 必要に応じてソース切替時の個別イベント制御スペース（現状はそのまま維持）
+    }
+
+    async function generateTest() {
+        const limitRadio = document.querySelector('input[name="qLimit"]:checked');
+        const modeRadio = document.querySelector('input[name="gameMode"]:checked');
+        const timeRadio = document.querySelector('input[name="timeLimit"]:checked');
+        const weakSourceSelect = document.getElementById("weak-source-select");
+
+        timerLimitSeconds = Number(timeRadio.value) || 10;
+
+        const checkedUnits = [];
+        const ranges = [];
+
+        if(currentMode === 'normal') {
+            document.querySelectorAll('.unit-cb:checked').forEach(cb => {
+                checkedUnits.push(cb.value);
+            });
+
+            document.querySelectorAll('.range-set').forEach(row => {
+                const sp = row.querySelector('.r-sp').value;
+                const sn = row.querySelector('.r-sn').value;
+                const ep = row.querySelector('.r-ep').value;
+                const en = row.querySelector('.r-en').value;
+                if(sp && sn && ep && en) {
+                    ranges.push({
+                        startPage: Number(sp),
+                        startNum: Number(sn),
+                        endPage: Number(ep),
+                        endNum: Number(en)
+                    });
+                }
+            });
+        }
+
+        const weakSubjectRadio = document.querySelector('input[name="weakSubjectTarget"]:checked');
+
+        selectedConditions = {
+            mode: currentMode === 'weak' ? 'weakOnly' : 'normal', 
+            limit: limitRadio.value,
+            units: checkedUnits,
+            ranges: ranges,
+            gameMode: modeRadio.value,
+            subjectTarget: currentMode === 'weak' ? weakSubjectRadio.value : 'all',
+            weakSource: currentMode === 'weak' ? weakSourceSelect.value : 'default_weak' // 🌟 出題元の指定フラグを統合
+        };
+
+        await loadAndStartQuiz(selectedConditions);
+    }
+
+    // 🌟 クイズ開始要求。選ばれた出題元データ（ソース）に応じて、配列をクライアント側ですり替える
+    async function loadAndStartQuiz(conditions) {
+        showLoading(true); 
+        document.body.style.cursor = "wait"; 
+        pendingWeakUpdates = {}; 
+        try {
+            // 出題元が「演習ミス」または「マイセット」の場合は、まずマスタ生データを全件回収して処理元を作る
+            if (conditions.mode === 'weakOnly' && conditions.weakSource !== 'default_weak') {
+                const res = await callGAS("getAllMaster");
+                if (res.success) {
+                    let sourcePool = [];
+                    const studentKey = currentStudent || "default";
+
+                    if (conditions.weakSource === 'missed_history') {
+                        // 1. 演習ミス問題プールからIDを抽出
+                        const localMissed = JSON.parse(localStorage.getItem(`missed_problems_${studentKey}`) || "[]");
+                        const missedIds = localMissed.map(item => item.id);
+                        sourcePool = res.master.filter(q => missedIds.includes(q.id));
+                    } else {
+                        // 2. マイセット(slot1〜5)からIDを抽出
+                        const savedData = localStorage.getItem(`myset_${studentKey}_${conditions.weakSource}`);
+                        if (savedData) {
+                            const parsed = JSON.parse(savedData);
+                            const mysetIds = parsed.weakIds || [];
+                            sourcePool = res.master.filter(q => mysetIds.includes(q.id));
+                        }
+                    }
+
+                    // 教科の絞り込みフィルター
+                    if (conditions.subjectTarget !== 'all') {
+                        sourcePool = sourcePool.filter(q => {
+                            if (conditions.subjectTarget === 'science') return q.subject === '理科';
+                            return q.subject === '社会' || q.subject === '地理' || q.subject === '歴史' || q.subject === '公民';
+                        });
+                    }
+
+                    // ランダムに並び替えて出題数制限をかける
+                    sourcePool.sort(() => Math.random() - 0.5);
+                    quizList = sourcePool.slice(0, Number(conditions.limit) || 20);
+                    
+                    // 各問題の選択肢をランダムシャッフル
+                    quizList.forEach(q => {
+                        q.choices.sort(() => Math.random() - 0.5);
+                    });
+
+                    startQuizOrAlert(conditions);
+                } else {
+                    alert("マスタデータの読み込みに失敗しました。");
+                }
+            } else {
+                // 通常の苦手リストまたは通常範囲指定テスト（従来通りのGAS直結処理）
+                const res = await callGAS("getQuestions", { conditions: conditions });
+                if(res.success) {
+                    let filteredQuestions = res.questions;
+                    
+                    // 🌟 完璧な防衛ガード：HTML側でも通常テスト時に指定ページ範囲内にあるかを二重チェック（バグ②への対策）
+                    if (conditions.mode === 'normal' && conditions.ranges && conditions.ranges.length > 0) {
+                        filteredQuestions = filteredQuestions.filter(q => {
+                            return conditions.ranges.some(r => {
+                                if (q.page < r.startPage || q.page > r.endPage) return false;
+                                if (q.page === r.startPage && q.num < r.startNum) return false;
+                                if (q.page === r.endPage && q.num > r.endNum) return false;
+                                return true;
+                            });
+                        });
+                    }
+
+                    // 苦手テスト（通常）での教科フィルターの二重ガード
+                    if (conditions.mode === 'weakOnly' && conditions.subjectTarget !== 'all') {
+                        filteredQuestions = filteredQuestions.filter(q => {
+                            if (conditions.subjectTarget === 'science') return q.subject === '理科';
+                            return q.subject === '社会' || q.subject === '地理' || q.subject === '歴史' || q.subject === '公民';
+                        });
+                    }
+
+                    quizList = filteredQuestions;
+                    startQuizOrAlert(conditions);
+                } else {
+                    alert("指定された範囲に問題が見つかりません。");
+                }
+            }
+        } catch (e) {
+            console.error("エラー詳細:", e); 
+            alert("通信エラーが発生しました。");
+        } finally {
+            showLoading(false); 
+            document.body.style.cursor = "default"; 
+        }
+    }
+
+    function startQuizOrAlert(conditions) {
+        if(quizList.length === 0) {
+            if (conditions.mode === 'weakOnly') {
+                let sourceName = "苦手リスト";
+                if(conditions.weakSource === 'missed_history') sourceName = "演習ミス問題リスト";
+                else if(conditions.weakSource.startsWith('slot')) sourceName = "選択されたマイセット";
+                alert(`対象の【${sourceName}】に対象教科の問題が1問も入っていません。`);
+            } else {
+                alert("指定された範囲に問題が登録されていません。\n【データ流し込み】を先に行ってください。");
+            }
+            return;
+        }
+        currentIndex = 0;
+        correctCount = 0;
+        showView("view-quiz");
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (document.getElementById("view-quiz").classList.contains("hidden")) {
+            clearInterval(timerId);
+            return;
+        }
+
+        if(currentIndex >= quizList.length) {
+            finishQuiz();
+            return;
+        }
+        const q = quizList[currentIndex];
+        document.getElementById("quiz-progress").innerText = `第 ${currentIndex + 1} 問 / ${quizList.length} 問`;
+        document.getElementById("quiz-score").innerText = `正解数: ${correctCount}`;
+        document.getElementById("quiz-meta").innerText = `${q.unit} — p.${q.page} No.${q.num}`;
+        document.getElementById("quiz-question").innerText = q.question;
+
+        const choicesDiv = document.getElementById("quiz-choices");
+        choicesDiv.innerHTML = "";
+        q.choices.forEach(choice => {
+            if(choice) {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn";
+                btn.innerText = choice;
+                btn.onclick = () => answerQuestion(choice);
+                choicesDiv.appendChild(btn);
+            }
+        });
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerId);
+        updateTimerBar();
+
+        const intervalSpeed = 100; 
+        const totalSteps = timerLimitSeconds * 10;
+        let currentStep = totalSteps;
+
+        timerId = setInterval(() => {
+            if (document.getElementById("view-quiz").classList.contains("hidden")) {
+                clearInterval(timerId);
+                return;
+            }
+
+            currentStep--;
+            const percentage = (currentStep / totalSteps) * 100;
+            document.getElementById("timer-bar").style.width = percentage + "%";
+
+            if(currentStep <= 0) {
+                clearInterval(timerId);
+                handleTimeOut();
+            }
+        }, intervalSpeed);
+    }
+
+    function updateTimerBar() {
+        document.getElementById("timer-bar").style.width = "100%";
+    }
+
+    function handleTimeOut() {
+        if (document.getElementById("view-quiz").classList.contains("hidden")) {
+            return;
+        }
+
+        if(selectedConditions.gameMode === 'survival') {
+            alert("⏰ 時間切れ！サバイバルモードのため終了です。");
+            finishQuiz();
+        } else {
+            alert("⏰ 時間切れ！次の問題に進みます。");
+            
+            // 🌟 修正：時間切れも不正解扱いとし、ローカルミス問題プールへ退避（バグ④対策）
+            const q = quizList[currentIndex];
+            saveMissedProblemToLocal(q);
+
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function abortQuiz() {
+        clearInterval(timerId);
+        if(confirm("本当にテストを中断してホームに戻りますか？(ここまでのスコアは保存されません)")){
+            showView("view-menu");
+        } else {
+            startTimer();
+        }
+    }
+
+    async function answerQuestion(selectedChoice) {
+        clearInterval(timerId);
+        const q = quizList[currentIndex];
+        const isCorrect = (selectedChoice === q.answer);
+
+        if(isCorrect) {
+            correctCount++;
+            alert("⭕ 正解！");
+        } else {
+            alert(`❌ 不正解...\n\nあなたの選んだ答: ${selectedChoice}\n正しい正解: ${q.answer}`);
+            
+            // 🌟 修正：間違えた問題をローカルの生徒別ミス問題プールへ退避保存（バグ④対策）
+            saveMissedProblemToLocal(q);
+            
+            if(selectedConditions.gameMode === 'survival') {
+                alert("💥 間職えたためサバイバル終了です！結果画面へ移ります。");
+                finishQuiz();
+                return;
+            }
+        }
+
+        currentIndex++;
+        renderQuestion();
+    }
+
+    // 🌟 新設：演習ミス問題をローカルの独立プールに生徒別に退避保存する関数（バグ④対策）
+    function saveMissedProblemToLocal(qObj) {
+        const studentKey = currentStudent || "default";
+        const storageKey = `missed_problems_${studentKey}`;
+        let missedList = [];
+        try {
+            const existing = localStorage.getItem(storageKey);
+            if(existing) missedList = JSON.parse(existing);
+        } catch(e) {}
+
+        if(!missedList.some(item => item.id === qObj.id)) {
+            missedList.push({
+                id: qObj.id,
+                page: qObj.page,
+                num: qObj.num,
+                subject: qObj.subject,
+                unit: qObj.unit,
+                question: qObj.question,
+                answer: qObj.answer
+            });
+            localStorage.setItem(storageKey, JSON.stringify(missedList));
+        }
+    }
+
+    async function finishQuiz() {
+        clearInterval(timerId);
+        document.body.style.cursor = "wait";
+
+        let rangeSummary = "";
+        if(selectedConditions.mode === 'weakOnly') {
+            let srcName = "手動登録リスト";
+            if(selectedConditions.weakSource === 'missed_history') srcName = "演習ミス問題";
+            else if(selectedConditions.weakSource.startsWith('slot')) srcName = "マイセット";
+            const subText = selectedConditions.subjectTarget === 'science' ? '理科のみ' : (selectedConditions.subjectTarget === 'social' ? '社会のみ' : 'すべて');
+            rangeSummary = `苦手克服テスト [出題元:${srcName}] (${subText})`;
+        } else {
+            const unitsStr = selectedConditions.units.length > 0 ? selectedConditions.units.join(", ") : "";
+            const rangeStr = selectedConditions.ranges.map(r => `p.${r.startPage}~${r.endPage}`).join(" / ");
+            rangeSummary = [unitsStr, rangeStr].filter(Boolean).join(" | ");
+            if(!rangeSummary) rangeSummary = "全体ランダム";
+        }
+
+        if(selectedConditions.gameMode === 'survival') {
+            rangeSummary += " (サバイバル)";
+        }
+
+        document.getElementById("result-text").innerText = `出題範囲: ${rangeSummary}`;
+        document.getElementById("result-score").innerText = `${correctCount} / ${currentIndex} 問正解`;
+        
+        let comment = "次も頑張りましょう！";
+        
+        // 🌟 修正：サバイバルモード中途終了時と完走時でコメントを厳密に分岐（仕様維持）
+        if(selectedConditions.gameMode === 'survival' && correctCount < quizList.length) {
+            comment = "💥 サバイバルモード終了！次は全問正解を目指してがんばろう！🔥";
+        } else if(currentIndex > 0) {
+            const rate = correctCount / currentIndex;
+            if(rate === 1) comment = "🥇 完璧です！素晴らしい全問正解！";
+            else if(rate >= 0.8) comment = "🥈 高得点！その調子です！";
+            else if(rate >= 0.5) comment = "🥉 合格点突破。間違えた問題を復習しよう。";
+        }
+        document.getElementById("result-comment").innerText = comment;
+
+        showView("view-result");
+        document.body.style.cursor = "default";
+
+        // 🌟 解答中のラグゼロ化用一括バックグラウンド処理（もしあれば連動）
+        try {
+            for (const qId in pendingWeakUpdates) {
+                await callGAS("toggleWeak", { id: qId, isWeak: pendingWeakUpdates[qId] });
+            }
+        } catch(e) {
+            console.log("一括苦手同期に一部失敗しました", e);
+        }
+
+        try {
+            await callGAS("saveResult", {
+                rangeSummary: rangeSummary,
+                scoreDisplay: `${correctCount}問正解 (挑戦:${currentIndex}問 / 全体:${quizList.length}問)`
+            });
+        } catch(e) {
+            console.log("履歴保存失敗", e); 
+        }
+    }
+
+    async function retryTest() {
+        if(selectedConditions) {
+            await loadAndStartQuiz(selectedConditions);
+        } else {
+            showView("view-config");
+        }
+    }
+
+    // 🌟 新設：演習ミス問題プールをマスタ管理画面に綺麗に2カラム描画する処理（バグ④対策）
+    function renderMissedProblemsSummary() {
+        const scienceMissedEl = document.getElementById("missed-list-science");
+        const socialMissedEl = document.getElementById("missed-list-social");
+        scienceMissedEl.innerHTML = "";
+        socialMissedEl.innerHTML = "";
+
+        const studentKey = currentStudent || "default";
+        let missedList = [];
+        try {
+            const existing = localStorage.getItem(`missed_problems_${studentKey}`);
+            if(existing) missedList = JSON.parse(existing);
+        } catch(e) {}
+
+        const scienceMisses = missedList.filter(q => q.subject === "理科");
+        const socialMisses = missedList.filter(q => q.subject === "社会" || q.subject === "地理" || q.subject === "歴史" || q.subject === "公民");
+
+        document.getElementById("missed-count-science").innerText = `${scienceMisses.length}件`;
+        document.getElementById("missed-count-social").innerText = `${socialMisses.length}件`;
+
+        if(scienceMisses.length === 0) {
+            scienceMissedEl.innerHTML = `<div style="color:#9ca3af; text-align:center; padding-top:10px;">ミスデータはありません</div>`;
+        } else {
+            scienceMisses.forEach(q => {
+                const row = document.createElement("div");
+                row.className = "weak-row-item";
+                row.innerHTML = `
+                    <span class="weak-row-text">p.${q.page} No.${q.num} : ${q.question}</span>
+                    <button type="button" class="btn-remove-weak" onclick="removeMissedProblemDirectly('${q.id}')">❌ 削除</button>
+                `;
+                scienceMissedEl.appendChild(row);
+            });
+        }
+
+        if(socialMisses.length === 0) {
+            socialMissedEl.innerHTML = `<div style="color:#9ca3af; text-align:center; padding-top:10px;">ミスデータはありません</div>`;
+        } else {
+            socialMisses.forEach(q => {
+                const row = document.createElement("div");
+                row.className = "weak-row-item";
+                row.innerHTML = `
+                    <span class="weak-row-text">p.${q.page} No.${q.num} : ${q.question}</span>
+                    <button type="button" class="btn-remove-weak" onclick="removeMissedProblemDirectly('${q.id}')">❌ 削除</button>
+                `;
+                socialMissedEl.appendChild(row);
+            });
+        }
+    }
+
+    function removeMissedProblemDirectly(qId) {
+        const studentKey = currentStudent || "default";
+        const storageKey = `missed_problems_${studentKey}`;
+        try {
+            let missedList = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            missedList = missedList.filter(q => q.id !== qId);
+            localStorage.setItem(storageKey, JSON.stringify(missedList));
+        } catch(e) {}
+        renderMissedProblemsSummary();
+    }
+
+    function clearAllMissedHistory() {
+        if(confirm("蓄積された演習ミス問題をすべてクリアしますか？")) {
+            const studentKey = currentStudent || "default";
+            localStorage.removeItem(`missed_problems_${studentKey}`);
+            renderMissedProblemsSummary();
+        }
+    }
+
+    // 手動苦手リスト集計の2カラムレンダリング
+    function renderWeakSubjectSummary() {
+        const scienceListEl = document.getElementById("weak-list-science");
+        const socialListEl = document.getElementById("weak-list-social");
+        
+        scienceListEl.innerHTML = "";
+        socialListEl.innerHTML = "";
+
+        const scienceWeaks = fullMasterRawList.filter(q => q.isWeak && q.subject === "理科");
+        const socialWeaks = fullMasterRawList.filter(q => q.isWeak && (q.subject === "社会" || q.subject === "地理" || q.subject === "歴史" || q.subject === "公民"));
+
+        document.getElementById("weak-count-science").innerText = `${scienceWeaks.length}件`;
+        document.getElementById("weak-count-social").innerText = `${socialWeaks.length}件`;
+
+        if(scienceWeaks.length === 0) {
+            scienceListEl.innerHTML = `<div style="color:#9ca3af; text-align:center; padding-top:10px;">登録はありません</div>`;
+        } else {
+            scienceWeaks.forEach(q => {
+                const row = document.createElement("div");
+                row.className = "weak-row-item";
+                row.innerHTML = `
+                    <span class="weak-row-text">p.${q.page} No.${q.num} : ${q.question}</span>
+                    <button type="button" class="btn-remove-weak" onclick="removeWeakDirectly('${q.id}')">❌ 解除</button>
+                `;
+                scienceListEl.appendChild(row);
+            });
+        }
+
+        if(socialWeaks.length === 0) {
+            socialListEl.innerHTML = `<div style="color:#9ca3af; text-align:center; padding-top:10px;">登録はありません</div>`;
+        } else {
+            socialWeaks.forEach(q => {
+                const row = document.createElement("div");
+                row.className = "weak-row-item";
+                row.innerHTML = `
+                    <span class="weak-row-text">p.${q.page} No.${q.num} : ${q.question}</span>
+                    <button type="button" class="btn-remove-weak" onclick="removeWeakDirectly('${q.id}')">❌ 解除</button>
+                `;
+                socialListEl.appendChild(row);
+            });
+        }
+    }
+
+    async function removeWeakDirectly(qId) {
+        const targetProblem = fullMasterRawList.find(q => q.id === qId);
+        if(targetProblem) {
+            targetProblem.isWeak = false;
+        }
+
+        if (masterCachedItems.length > 0) {
+            const cacheObj = masterCachedItems.find(item => item.text.startsWith(qId.toLowerCase()));
+            if(cacheObj && cacheObj.rowElement) {
+                const cb = cacheObj.rowElement.querySelector("input[type='checkbox']");
+                if(cb) cb.checked = false;
+            }
+        }
+
+        renderWeakSubjectSummary();
+
+        try {
+            await callGAS("toggleWeak", { id: qId, isWeak: false });
+        } catch(e) {
+            alert("苦手ステータスの更新に失敗しました。再試行してください。");
+            openMasterView(); 
+        }
+    }
+
+    function updateMysetSlotLabels() {
+        const select = document.getElementById("myset-slot-select");
+        const studentKey = currentStudent || "default";
+        for (let i = 1; i <= 5; i++) {
+            const savedData = localStorage.getItem(`myset_${studentKey}_slot${i}`);
+            const option = select.options[i];
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                option.innerText = `スロット${i} (${parsed.name || "名称なし"})`;
+            } else {
+                option.innerText = `スロット${i} (未保存)`;
+            }
+        }
+    }
+
+    function onMysetSlotChange() {
+        const select = document.getElementById("myset-slot-select");
+        const nameInput = document.getElementById("myset-name-input");
+        const studentKey = currentStudent || "default";
+        const selectedSlot = select.value;
+
+        if (!selectedSlot) {
+            nameInput.value = "";
+            return;
+        }
+        const savedData = localStorage.getItem(`myset_${studentKey}_${selectedSlot}`);
+        if (savedData) {
+            const parsed = JSON.parse(savedData);
+            nameInput.value = parsed.name || "";
+        } else {
+            nameInput.value = "";
+        }
+    }
+
+    async function saveMyset() {
+        const slot = document.getElementById("myset-slot-select").value;
+        const name = document.getElementById("myset-name-input").value.trim();
+        if (!slot) { alert("保存先のスロットを選択してください。"); return; }
+        if (!name) { alert("セットの名前を入力してください。"); return; }
+
+        const studentKey = currentStudent || "default";
+        const currentWeakIds = fullMasterRawList.filter(q => q.isWeak).map(q => q.id);
+
+        const mysetData = {
+            name: name,
+            weakIds: currentWeakIds
+        };
+
+        localStorage.setItem(`myset_${studentKey}_${slot}`, JSON.stringify(mysetData));
+        updateMysetSlotLabels();
+        alert(`${name} としてスロットにローカル保存しました。`);
+    }
+
+    // 🌟 劇的改善：一括差分同期（bulkToggleWeak）を呼び出すマイセット読込高速化ロジック（バグ①解消）
+    async function loadMyset() {
+        const slot = document.getElementById("myset-slot-select").value;
+        if (!slot) { alert("読み込み元のスロットを選択してください。"); return; }
+
+        const studentKey = currentStudent || "default";
+        const savedData = localStorage.getItem(`myset_${studentKey}_${slot}`);
+        if (!savedData) { alert("選択されたスロットにデータが保存されていません。"); return; }
+
+        if (!confirm("現在の苦手リスト設定が上書きされます。よろしいですか？")) return;
+
+        showLoading(true);
+        const parsed = JSON.parse(savedData);
+        const targetWeakIds = parsed.weakIds || [];
+
+        const addIds = [];
+        const removeIds = [];
+
+        // 現在の状態と比較し、追加が必要なIDと削除が必要なIDを仕分ける
+        fullMasterRawList.forEach(q => {
+            const nextState = targetWeakIds.includes(q.id);
+            if (q.isWeak !== nextState) {
+                if (nextState) addIds.push(q.id);
+                else removeIds.push(q.id);
+            }
+            q.isWeak = nextState;
+        });
+
+        // 画面のチェックボックス状態を同期
+        masterCachedItems.forEach(item => {
+            if (item.rowElement) {
+                const cb = item.rowElement.querySelector("input[type='checkbox']");
+                const qId = item.text.split(" ")[0].toUpperCase();
+                if (cb) cb.checked = targetWeakIds.includes(qId);
+            }
+        });
+
+        renderWeakSubjectSummary();
+
+        try {
+            // 🚀 通信を1件ずつ何百回も回さず、新設した一括アクションへ配列で1発送信する
+            if (addIds.length > 0 || removeIds.length > 0) {
+                await callGAS("bulkToggleWeak", { addIds: addIds, removeIds: removeIds });
+            }
+            alert(`マイセット「${parsed.name}」の高速読み込みが完了しました！\n(追加: ${addIds.length}件 / 削除: ${removeIds.length}件 を1回で同期しました)`);
+        } catch(e) {
+            alert("GASへの一括同期中にエラーが発生しました。");
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function deleteMyset() {
+        const slot = document.getElementById("myset-slot-select").value;
+        if (!slot) { alert("削除するスロットを選択してください。"); return; }
+
+        const studentKey = currentStudent || "default";
+        if (!localStorage.getItem(`myset_${studentKey}_${slot}`)) { alert("保存データがありません。"); return; }
+
+        if (confirm("スロットのマイセットデータを削除しますか？")) {
+            localStorage.removeItem(`myset_${studentKey}_${slot}`);
+            document.getElementById("myset-name-input").value = "";
+            updateMysetSlotLabels();
+            alert("マイセットデータを削除しました。");
+        }
+    }
+
+    async function openMasterView() {
+        showView("view-master");
+        const wrapper = document.getElementById("master-accordion-wrapper");
+        wrapper.innerHTML = `<div style="text-align:center; padding:20px;">現在の生徒用データをロード中...</div>`;
+        document.getElementById("master-search").value = ""; 
+        showLoading(true); 
+        
+        try {
+            const res = await callGAS("getAllMaster");
+            if(res.success) {
+                wrapper.innerHTML = "";
+                masterCachedItems = []; 
+                fullMasterRawList = res.master; 
+
+                renderMissedProblemsSummary(); 
+                updateMysetSlotLabels();      
+                renderWeakSubjectSummary();    
+                
+                const groupedData = {};
+                res.master.forEach(q => {
+                    if(!groupedData[q.unit]) {
+                        groupedData[q.unit] = [];
+                    }
+                    groupedData[q.unit].push(q);
+                });
+
+                Object.keys(groupedData).forEach(unitName => {
+                    const questions = groupedData[unitName];
+
+                    const accBtn = document.createElement("button");
+                    accBtn.type = "button";
+                    accBtn.className = "accordion-btn";
+                    accBtn.innerHTML = `<span>📂 ${unitName} (${questions.length}問)</span> <span class="arrow">▶</span>`;
+                    
+                    const panel = document.createElement("div");
+                    panel.className = "accordion-panel";
+                    panel.style.display = "none"; 
+
+                    const tableContainer = document.createElement("div");
+                    tableContainer.className = "master-table-container";
+
+                    const table = document.createElement("table");
+                    table.className = "master-table";
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th style="width:50px; text-align:center;">苦手</th>
+                                <th style="width:60px;">管理ID</th>
+                                <th style="width:80px;">位置</th>
+                                <th>問題文</th>
+                                <th style="width:120px;">正解</th>
+                            </tr>
+                        </thead>
+                    `;
+
+                    const tbody = document.createElement("tbody");
+                    
+                    questions.forEach(q => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td style="text-align:center;"><input type="checkbox" ${q.isWeak?'checked':''} onchange="toggleMasterWeak('${q.id}', this.checked)"></td>
+                            <td style="color:#6b7280; font-size:12px;">${q.id}</td>
+                            <td style="font-size:12px; color:#4b5563;">p.${q.page}<br>No.${q.num}</td>
+                            <td style="font-size:12px; line-height:1.4;">${q.question}</td>
+                            <td style="font-weight:bold; color:var(--primary); font-size:13px;">${q.answer}</td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        const searchText = `${q.id} p.${q.page} no.${q.num} ${q.unit} ${q.question} ${q.answer}`.toLowerCase();
+                        masterCachedItems.push({
+                            text: searchText,
+                            rowElement: tr,
+                            unitPanel: panel,
+                            unitBtn: accBtn
+                        });
+                    });
+
+                    table.appendChild(tbody);
+                    tableContainer.appendChild(table);
+                    panel.appendChild(tableContainer);
+                    
+                    accBtn.onclick = function() {
+                        const arrow = this.querySelector(".arrow");
+                        if (panel.style.display === "none") {
+                            panel.style.display = "block";
+                            arrow.innerText = "▼";
+                        } else {
+                            panel.style.display = "none";
+                            arrow.innerText = "▶";
+                        }
+                    };
+
+                    wrapper.appendChild(accBtn);
+                    wrapper.appendChild(panel);
+                });
+            }
+        } catch(e) {
+            wrapper.innerHTML = `<div style="text-align:center; color:red; padding:20px;">データの読み込みに失敗しました。</div>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function filterMasterList() {
+        const query = document.getElementById("master-search").value.toLowerCase().trim();
+        const panelHitCounts = new Map();
+
+        document.querySelectorAll(".accordion-panel").forEach(panel => {
+            panelHitCounts.set(panel, 0);
+        });
+
+        masterCachedItems.forEach(item => {
+            const isMatch = item.text.indexOf(query) !== -1;
+            if(isMatch) {
+                item.rowElement.style.display = "";
+                panelHitCounts.set(item.unitPanel, panelHitCounts.get(item.unitPanel) + 1);
+            } else {
+                item.rowElement.style.display = "none";
+            }
+        });
+
+        panelHitCounts.forEach((count, panel) => {
+            const btn = panel.previousElementSibling;
+            if (query === "") {
+                panel.style.display = "none";
+                if(btn) {
+                    btn.style.display = "";
+                    btn.querySelector(".arrow").innerText = "▶";
+                }
+            } else {
+                if (count > 0) {
+                    panel.style.display = "block";
+                    if(btn) {
+                        btn.style.display = "";
+                        btn.querySelector(".arrow").innerText = "▼";
+                    }
+                } else {
+                    panel.style.display = "none";
+                    if(btn) btn.style.display = "none";
+                }
+            }
+        });
+    }
+
+    async function toggleMasterWeak(id, isChecked) {
+        const targetProblem = fullMasterRawList.find(q => q.id === id);
+        if(targetProblem) {
+            targetProblem.isWeak = isChecked;
+        }
+        renderWeakSubjectSummary();
+
+        try {
+            await callGAS("toggleWeak", { id: id, isWeak: isChecked });
+        } catch(e) {
+            alert("苦手ステータスの更新に失敗しました。再試行してください。");
+        }
+    }
+
+    async function callGAS(action, payload = {}) {
+        payload.action = action;
+        payload.student = currentStudent; 
+        const response = await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+        return await response.json();
+    }
+</script>
+
+</body>
+</html>
